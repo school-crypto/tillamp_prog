@@ -1,17 +1,21 @@
+#include libraries
 require 'ruby2d'
 require 'serialport'
 require 'thread'
 
+#set basic parameters
 set title: 'Lidar projekt'
 set width: 2000
 set height: 1000
 set fullscreen: true
 
+#set important variables
 cx = Window.width / 2.0
 cy = Window.height.to_f 
 radius = 1000.0          
 PIXELS_PER_MM = 1.0
 
+#Prepare serial communication with the serial port/monitor
 PORT = 'COM11'  
 BAUD = 115200
 sp = SerialPort.new(PORT, BAUD)
@@ -19,10 +23,12 @@ sp.read_timeout = 100
 
 data_queue = Queue.new
 
+#variables related to the radar beam
 beam_angle_deg = 0      
 target_angle_deg = 0   
 beam_speed_deg = 5      
 
+#the radar beam in its initial state
 beam = Line.new(
   x1: cx, y1: cy,
   x2: cx, y2: cy - radius,
@@ -31,6 +37,7 @@ beam = Line.new(
   color: 'lime'
 )
 
+#the radar circle
 Circle.new(
   x: cx,
   y: cy,
@@ -39,13 +46,12 @@ Circle.new(
   color: 'olive'
 )
 
+#a hash to store dots for each angle
 dots = {} 
 
+#a function to plot dots using angle, distance, display size and the hash to store dots
 def plot_dot(distance_px, angle_deg, cx, cy, dots) 
   rad = angle_deg * Math::PI / 180 
-  # if (distance_px == 0)
-  #   dots.delete(angle_deg)
-  # end
   if (dots[angle_deg])
     dots[angle_deg].remove
   end
@@ -57,6 +63,7 @@ def plot_dot(distance_px, angle_deg, cx, cy, dots)
   )
 end
 
+#serial communications
 Thread.new do
   loop do
     begin
@@ -74,6 +81,7 @@ Thread.new do
   end
 end
 
+#the update loop. Here the program tells the beam to should move and where and when dots should appear.
 update do
   until (data_queue.empty?)
     measurement = data_queue.pop
