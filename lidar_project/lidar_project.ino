@@ -36,12 +36,6 @@ void loop() {
     myservo.write(servoPos);
     laser_measure(servoPos);
 
-    // if (measure.RangeMilliMeter > 50 && measure.RangeMilliMeter < 1000) {
-    //   export_r(measure.RangeMilliMeter, servoPos);
-    // } else {
-    //   export_r(0, servoPos);
-    // }
-
     if (measure.RangeMilliMeter < 300) {  // in case the an object/obstacle is close the servo will sweep slower
       step = 1;
     } else {
